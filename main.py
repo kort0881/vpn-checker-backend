@@ -559,6 +559,44 @@ def extract_ping(key_str):
     except Exception:
         return None
 
+def key_identity(key):
+    """Идентичность ключа = (схема, учётные данные), без хоста и подписи.
+
+    Один и тот же uuid/пароль приходит из подписок десятками строк с разными IP;
+    в файлах оставляем только самый быстрый вариант такого ключа.
+    """
+    s = key.split("#", 1)[0].strip()
+    if "://" not in s:
+        return s
+    scheme, body = s.split("://", 1)
+    scheme = scheme.lower()
+    if scheme == "vmess":
+        try:
+            raw = body.split("?", 1)[0]
+            raw += "=" * (-len(raw) % 4)
+            data = json.loads(base64.b64decode(raw).decode("utf-8", "ignore"))
+            return (scheme, str(data.get("id") or data.get("add") or s))
+        except Exception:
+            return (scheme, s)
+    userinfo = body.split("@", 1)[0] if "@" in body else body.split("?", 1)[0]
+    return (scheme, unquote(userinfo))
+
+
+def dedupe_by_identity(keys, label=""):
+    seen = set()
+    out = []
+    for k in keys:
+        ident = key_identity(k)
+        if ident in seen:
+            continue
+        seen.add(ident)
+        out.append(k)
+    dropped = len(keys) - len(out)
+    if dropped:
+        print(f"  {label} дедупликация: -{dropped} повторов (осталось {len(out)})")
+    return out
+
+
 def save_exact(keys, folder, filename):
     path = os.path.join(folder, filename)
     with open(path, "w", encoding="utf-8") as f:
@@ -832,6 +870,9 @@ if __name__ == "__main__":
 
     res_ru_clean.sort(key=extract_ping)
     res_euro_clean.sort(key=extract_ping)
+
+    res_ru_clean = dedupe_by_identity(res_ru_clean, "RU")
+    res_euro_clean = dedupe_by_identity(res_euro_clean, "EURO")
 
     print(f"\n📈 После фильтрации (≤ {MAX_PING_MS} ms) и сортировки:")
     print(f"  RU: {len(res_ru_clean)} ключей")
