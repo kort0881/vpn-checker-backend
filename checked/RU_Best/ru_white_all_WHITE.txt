@@ -1,2 +1,0 @@
-hy2://a1af96a453698e684a4837a5112cb1b2@129.153.220.80:443?insecure=1&sni=www.bing.com#[2ms US US  @vlesstrojan]
-hy2://2621ab20b7e37eedec887eb440063566@129.146.93.145:443?insecure=1&sni=www.bing.com#[3ms US US  @vlesstrojan]
