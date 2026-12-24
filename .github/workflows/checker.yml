@@ -36,9 +36,13 @@ jobs:
 
       - name: Download Xray
         run: |
-          curl -L "https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip" -o xray.zip
+          # Версия закреплена: в 26.12+ Xray убрал старый формат outbound
+          # (settings.vnext/servers, allowInsecure), на котором построен white_checker.py.
+          XRAY_VER="26.3.27"
+          curl -L "https://github.com/XTLS/Xray-core/releases/download/v${XRAY_VER}/Xray-linux-64.zip" -o xray.zip
           unzip -o xray.zip
           chmod +x xray
+          ./xray version || true
 
       - name: Download sing-box (optional, для hy2/tuic)
         continue-on-error: true
