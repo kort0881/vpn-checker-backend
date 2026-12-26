@@ -16,7 +16,7 @@ concurrency:
 jobs:
   check-keys:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 350
 
     steps:
       - name: Checkout Code
@@ -58,7 +58,7 @@ jobs:
 
       - name: Run Checker
         run: python main.py
-        timeout-minutes: 220
+        timeout-minutes: 330
         env:
           PYTHONUNBUFFERED: 1
 
